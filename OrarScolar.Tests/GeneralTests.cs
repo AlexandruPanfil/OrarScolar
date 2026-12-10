@@ -65,8 +65,11 @@ public class GeneralTests
         using var wb = new ClosedXML.Excel.XLWorkbook(ms);
         var ws = wb.Worksheets.First();
         Assert.Equal("Orar general", ws.Name);
-        Assert.Equal("Luni", ws.Cell(2, 2).GetFormattedString());
-        Assert.Equal(v.Classes.Values.OrderBy(c => c.Grade).ThenBy(c => c.Name).First().Name, ws.Cell(4, 1).GetFormattedString());
+        // classes on columns, days × lessons on rows
+        Assert.Equal(v.Classes.Values.OrderBy(c => c.Grade).ThenBy(c => c.Name).First().Name, ws.Cell(2, 3).GetFormattedString());
+        Assert.Equal("Luni", ws.Cell(3, 1).GetFormattedString());
+        Assert.Equal("Marți", ws.Cell(3 + Slots.Periods, 1).GetFormattedString());
+        Assert.Equal("1", ws.Cell(3, 2).GetFormattedString());
 
         var pdf = PdfExport.BuildGeneral(v.General());
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));

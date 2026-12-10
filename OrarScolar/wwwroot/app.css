@@ -75,16 +75,28 @@ h1:focus {
         vertical-align: top;
     }
 
-    .orar-general .cls {
-        min-width: 3.5rem;
+    .orar-general .zi, .orar-general .ora {
         position: sticky;
-        left: 0;
         background: var(--bs-body-bg, #fff);
         z-index: 1;
+        vertical-align: middle;
     }
 
-    .orar-general .day-start {
-        border-left: 2px solid #6c757d;
+    .orar-general .zi {
+        width: 4.2rem;
+        min-width: 4.2rem;
+        max-width: 4.2rem;
+        left: 0;
+        font-size: 0.8rem;
+    }
+
+    .orar-general .ora {
+        min-width: 2rem;
+        left: 4.2rem;
+    }
+
+    .orar-general tr.day-start > * {
+        border-top: 2px solid #6c757d;
     }
 
 @media print {
@@ -101,7 +113,7 @@ h1:focus {
     }
 
     @page {
-        size: A3 landscape;
+        size: A3 portrait;
         margin: 8mm;
     }
 }

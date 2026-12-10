@@ -40,31 +40,53 @@ public static class PdfExport
             });
     }).GeneratePdf();
 
-    /// <summary>The school-wide timetable on one A3 landscape page (for the notice board).</summary>
+    /// <summary>
+    /// The school-wide timetable on one A3 page (for the notice board): classes on columns, days × lessons on rows.
+    /// Portrait up to 20 classes, landscape above; the table is scaled down if needed so it always fits one page.
+    /// </summary>
     public static byte[] BuildGeneral(List<GeneralRow> rows) => Document.Create(doc =>
         doc.Page(p =>
         {
-            p.Size(PageSizes.A3.Landscape());
+            p.Size(rows.Count <= 20 ? PageSizes.A3 : PageSizes.A3.Landscape());
             p.Margin(15);
             p.DefaultTextStyle(x => x.FontSize(5.5f));
             p.Header().PaddingBottom(6).Text("Orarul general al școlii").FontSize(14).Bold();
-            p.Content().Table(t =>
+            p.Content().ScaleToFit().Table(t =>
             {
-                t.ColumnsDefinition(c => { c.ConstantColumn(34); for (int s = 0; s < Slots.Count; s++) c.RelativeColumn(); });
+                t.ColumnsDefinition(c =>
+                {
+                    c.ConstantColumn(40); // day
+                    c.ConstantColumn(16); // lesson number
+                    foreach (var _ in rows) c.RelativeColumn();
+                });
                 t.Header(h =>
                 {
-                    h.Cell().RowSpan(2).Element(Small).AlignMiddle().Text("Clasa").Bold();
-                    foreach (var day in Slots.DayNames) h.Cell().ColumnSpan(Slots.Periods).Element(Small).AlignCenter().Text(day).Bold().FontSize(8);
-                    for (int s = 0; s < Slots.Count; s++) h.Cell().Element(Small).AlignCenter().Text($"{s % Slots.Periods + 1}").Bold();
+                    h.Cell().Element(Small).AlignMiddle().Text("Ziua").Bold().FontSize(7);
+                    h.Cell().Element(Small).AlignMiddle().AlignCenter().Text("Ora").Bold().FontSize(6);
+                    foreach (var r in rows) h.Cell().Element(Small).AlignCenter().Text(r.ClassName).Bold().FontSize(7);
                 });
-                foreach (var r in rows)
+                for (int d = 0; d < Slots.Days; d++)
                 {
-                    t.Cell().Element(Small).Text(r.ClassName).Bold().FontSize(7);
-                    foreach (var c in r.Cells)
-                        t.Cell().Element(Small).Text(c == null ? "" : $"{c.Subject}\n{c.Teacher}\n{c.Room}");
+                    t.Cell().RowSpan((uint)Slots.Periods).Element(DayCell).AlignMiddle().AlignCenter().Text(Slots.DayNames[d]).Bold().FontSize(8);
+                    for (int per = 0; per < Slots.Periods; per++)
+                    {
+                        int s = d * Slots.Periods + per;
+                        bool first = per == 0;
+                        t.Cell().Element(x => SmallRow(x, first)).AlignMiddle().AlignCenter().Text($"{per + 1}").Bold();
+                        foreach (var r in rows)
+                        {
+                            var c = r.Cells[s];
+                            t.Cell().Element(x => SmallRow(x, first)).Text(c == null ? "" : $"{c.Subject}\n{c.Teacher}\n{c.Room}");
+                        }
+                    }
                 }
             });
         })).GeneratePdf();
+
+    /// <summary>Thin border; a thicker top line on the first lesson of each day.</summary>
+    static IContainer SmallRow(IContainer c, bool dayStart) => dayStart ? DayCell(c) : Small(c);
+
+    static IContainer DayCell(IContainer c) => c.BorderTop(1.2f).BorderLeft(0.4f).BorderRight(0.4f).BorderBottom(0.4f).Padding(1.5f);
 
     static IContainer Small(IContainer c) => c.Border(0.4f).Padding(1.5f);
 

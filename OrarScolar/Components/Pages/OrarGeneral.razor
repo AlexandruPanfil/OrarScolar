@@ -31,34 +31,37 @@ else
         <table class="table table-bordered table-sm orar-general">
             <thead>
                 <tr>
-                    <th rowspan="2" class="cls">Clasa</th>
-                    @foreach (var d in Slots.DayNames) { <th colspan="@Slots.Periods" class="day-start text-center">@d</th> }
-                </tr>
-                <tr>
-                    @for (int s = 0; s < Slots.Count; s++)
-                    {
-                        <th class="text-center @(s % Slots.Periods == 0 ? "day-start" : "")" title="@BellSchedule.Current.Label(s % Slots.Periods)">@(s % Slots.Periods + 1)</th>
-                    }
+                    <th class="zi">Ziua</th>
+                    <th class="ora">Ora</th>
+                    @foreach (var r in rows) { <th class="text-center">@r.ClassName</th> }
                 </tr>
             </thead>
             <tbody>
-                @foreach (var r in rows)
+                @for (int d = 0; d < Slots.Days; d++)
                 {
-                    <tr>
-                        <th class="cls">@r.ClassName</th>
-                        @for (int s = 0; s < Slots.Count; s++)
-                        {
-                            var c = r.Cells[s];
-                            <td class="@(s % Slots.Periods == 0 ? "day-start" : "")" title="@(c?.Full)">
-                                @if (c != null)
-                                {
-                                    <div class="fw-semibold">@c.Subject</div>
-                                    <div class="text-muted">@c.Teacher</div>
-                                    <div class="text-muted">@c.Room</div>
-                                }
-                            </td>
-                        }
-                    </tr>
+                    for (int p = 0; p < Slots.Periods; p++)
+                    {
+                        int s = d * Slots.Periods + p;
+                        <tr class="@(p == 0 ? "day-start" : "")">
+                            @if (p == 0)
+                            {
+                                <th rowspan="@Slots.Periods" class="zi">@Slots.DayNames[d]</th>
+                            }
+                            <th class="ora text-center" title="@BellSchedule.Current.Label(p)">@(p + 1)</th>
+                            @foreach (var r in rows)
+                            {
+                                var c = r.Cells[s];
+                                <td title="@(c?.Full)">
+                                    @if (c != null)
+                                    {
+                                        <div class="fw-semibold">@c.Subject</div>
+                                        <div class="text-muted">@c.Teacher</div>
+                                        <div class="text-muted">@c.Room</div>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
